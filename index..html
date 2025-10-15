@@ -1,0 +1,290 @@
+<!-- Save as index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demo Login — For Testing Only</title>
+  <style>
+    /* Modern clean styles; NOT an imitation of any specific brand */
+    :root{
+      --bg:#fafafa;
+      --card:#ffffff;
+      --muted:#8e8e8e;
+      --accent:#0095f6; /* bright blue accent */
+      --shadow: 0 6px 18px rgba(0,0,0,0.08);
+      --radius:12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfbfb 100%);
+      color:#111;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 16px;
+    }
+
+    .card{
+      width:360px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+      box-sizing:border-box;
+    }
+
+    .brand{
+      text-align:center;
+      margin-bottom:18px;
+    }
+    .brand h1{
+      font-size:20px;
+      margin:0;
+      letter-spacing:1px;
+    }
+    .brand p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .input{
+      display:flex;
+      flex-direction:column;
+    }
+    input[type="text"], input[type="email"], input[type="password"], textarea{
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6e6e6;
+      outline:none;
+      font-size:14px;
+      background:#fbfbfb;
+      box-sizing:border-box;
+    }
+    input:focus, textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(0,149,246,0.08);
+    }
+
+    .btn{
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      font-weight:600;
+      cursor:pointer;
+      font-size:15px;
+    }
+    .btn:disabled{
+      opacity:0.6;
+      cursor:default;
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:13px;
+      text-align:center;
+      margin-top:10px;
+    }
+
+    .small{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .consent{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:6px;
+      font-size:13px;
+    }
+
+    .notice{
+      margin-top:12px;
+      font-size:12px;
+      color:#922;
+      background:#fff3f3;
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #ffd8d8;
+    }
+
+    footer{
+      margin-top:14px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width:420px){
+      .card{ width:100%; padding:18px; border-radius:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="demo-title">
+      <div class="brand" aria-hidden="false">
+        <h1 id="demo-title">Demo Login — For Testing Only</h1>
+        <p>Do not enter real usernames or passwords. This is a demo that sends non-sensitive test data to your Telegram bot.</p>
+      </div>
+
+      <form id="demoForm" autocomplete="off">
+        <div class="input">
+          <label class="small" for="displayName">Display name (demo)</label>
+          <input id="displayName" name="displayName" type="text" placeholder="e.g., Test User" maxlength="60" required />
+        </div>
+
+        <div class="input">
+          <label class="small" for="email">Email (demo)</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="100" required />
+        </div>
+
+        <div class="input">
+          <label class="small" for="message">Message (demo)</label>
+          <textarea id="message" name="message" placeholder="Optional message to send" rows="3" maxlength="400"></textarea>
+        </div>
+
+        <label class="consent">
+          <input id="consent" type="checkbox" />
+          <span>I confirm this is test/demo data and NOT real passwords or credentials.</span>
+        </label>
+
+        <button id="sendBtn" class="btn" type="button">Send demo data to Telegram</button>
+
+        <div id="status" class="muted" aria-live="polite" style="min-height:22px;margin-top:8px"></div>
+
+        <div class="notice" id="warning" style="display:block;">
+          <strong>Important:</strong> Do not use this page to collect login credentials for other services or to impersonate any website. This demo is for learning and testing only.
+        </div>
+      </form>
+
+      <footer>
+        Built for testing — replace <code>BOT_TOKEN</code> and <code>CHAT_ID</code> inside the script with your own values.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // === CONFIGURE THESE ===
+    // Replace with your Telegram bot token and chat id for testing with consenting accounts.
+    // Example: botToken = '123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    // chatId can be a user id or a group id where your bot is allowed to post.
+    const botToken = 'REPLACE_WITH_YOUR_BOT_TOKEN';
+    const chatId = 'REPLACE_WITH_YOUR_CHAT_ID';
+    // =======================
+
+    const sendBtn = document.getElementById('sendBtn');
+    const statusEl = document.getElementById('status');
+    const consentCheckbox = document.getElementById('consent');
+
+    function safeText(s){
+      // basic sanitization for demo (strip long text)
+      if(!s) return '';
+      return String(s).slice(0,1000).replace(/<\/?[^>]+(>|$)/g, "");
+    }
+
+    async function sendToTelegram(payloadText){
+      // Use Telegram Bot API: https://api.telegram.org/bot<token>/sendMessage
+      // NOTE: This sends via a third-party endpoint from the user's browser.
+      // For production you should send via your server to keep token secret.
+      const token = botToken.trim();
+      const id = String(chatId).trim();
+
+      if(!token || token.includes('REPLACE') || !id || id.includes('REPLACE')){
+        throw new Error('Bot token and chat id must be set in the script for the demo to work.');
+      }
+
+      const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+      const body = {
+        chat_id: id,
+        text: payloadText,
+        parse_mode: 'HTML'
+      };
+
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body),
+      });
+
+      return resp.json();
+    }
+
+    sendBtn.addEventListener('click', async () => {
+      statusEl.textContent = '';
+      // Enforce consent: demo must not collect real credentials
+      if(!consentCheckbox.checked){
+        statusEl.textContent = 'Please confirm this is demo data by checking the box.';
+        return;
+      }
+
+      const name = safeText(document.getElementById('displayName').value.trim());
+      const email = safeText(document.getElementById('email').value.trim());
+      const message = safeText(document.getElementById('message').value.trim());
+
+      if(!name || !email){
+        statusEl.textContent = 'Please fill the required demo fields.';
+        return;
+      }
+
+      // Prevent users from accidentally entering suspicious keywords "password", "login", etc.
+      const forbidden = /(password|passwd|pwd|login|token|auth|secret)/i;
+      if(forbidden.test(name) || forbidden.test(email) || forbidden.test(message)){
+        statusEl.textContent = 'Contains forbidden keywords. Do not provide real credentials or secrets.';
+        return;
+      }
+
+      // Build sanitized payload message for Telegram.
+      const payload = `<b>Demo data submission</b>%0A` +
+                      `<b>Display name:</b> ${escapeHtml(name)}%0A` +
+                      `<b>Email (demo):</b> ${escapeHtml(email)}%0A` +
+                      (message ? `<b>Message:</b> ${escapeHtml(message)}%0A` : '') +
+                      `<b>Time (UTC):</b> ${new Date().toISOString()}`;
+
+      // Disable button while sending
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending...';
+      try {
+        // Note: we use decodeURIComponent to format the text for Telegram's HTML parse_mode
+        const decodedPayload = decodeURIComponent(payload);
+        const resp = await sendToTelegram(decodedPayload);
+        if(resp && resp.ok){
+          statusEl.textContent = 'Demo data sent — check your Telegram bot.';
+          document.getElementById('demoForm').reset();
+        } else {
+          console.error('Telegram response', resp);
+          statusEl.textContent = 'Failed to send demo data. See console for details.';
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error sending demo data: ' + (err.message || err);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send demo data to Telegram';
+      }
+    });
+
+    function escapeHtml(str){
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
+</body>
+</html>
